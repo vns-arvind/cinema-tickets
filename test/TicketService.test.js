@@ -32,10 +32,10 @@ describe('TicketService', () => {
     }).toThrow(InvalidPurchaseException);
   });
 
-  test('Infant must go with Adult', ()=>{
+  test('throw exception if CHILD and INFANT not going with ADULT', ()=>{
     const ticketService = new TicketService();
 
-    const requests = [new TicketTypeRequest('INFANT',5)];
+    const requests = [new TicketTypeRequest('INFANT',5), new TicketTypeRequest('CHILD', 3)];
 
     expect(()=>{
         ticketService.purchaseTickets(1,...requests);

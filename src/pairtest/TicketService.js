@@ -19,5 +19,16 @@ export default class TicketService {
      if(totalNumberOfTickets > 25){
       throw new InvalidPurchaseException('Too many tickets');
      }
+      const numberOfAdults = ticketTypeRequests
+                              .filter(request => request.ticketType==='ADULT')
+                              .reduce((total, request) => total+request.getNoOfTickets(),0);
+
+      const numberOfChildAndInfants = ticketTypeRequests
+      .filter(request => request.getTicketType()==='CHILD' || request.getTicketType()==='INFANT')
+      .reduce((total, request) => total+request.getNoOfTickets(),0);
+     
+      if(numberOfAdults === 0 && numberOfChildAndInfants > 0){
+        throw new InvalidPurchaseException('ADULT is mandatory for CHILD and INFANT tickets');
+      }
   }
 }
