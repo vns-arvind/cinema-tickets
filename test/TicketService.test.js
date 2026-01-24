@@ -1,8 +1,16 @@
 import TicketService from '../src/pairtest/TicketService';
 import InvalidPurchaseException from '../src/pairtest/lib/InvalidPurchaseException';
 import TicketTypeRequest from '../src/pairtest/lib/TicketTypeRequest';
+import TicketPaymentService from '../src/thirdparty/paymentgateway/TicketPaymentService.js';
+
+jest.mock('../src/thirdparty/paymentgateway/TicketPaymentService.js', ()=>{
+    return jest.fn().mockImplementation(() => ({
+        nakePayment:jest.fn()
+    }));
+});
 
 describe('TicketService', () => {
+
   test('throws error if accountId is invalid', () => {
     const ticketService = new TicketService();
 
@@ -41,4 +49,19 @@ describe('TicketService', () => {
         ticketService.purchaseTickets(1,...requests);
     }).toThrow(InvalidPurchaseException);
   })
+
+  test('Caculate correct total amount', () => {
+    const ticketService = new TicketService();
+
+    const requests = [new TicketTypeRequest('ADULT', 2),
+                      new TicketTypeRequest('CHILD', 1),
+                      new TicketTypeRequest('INFANT',1)
+                     ];
+
+    ticketService.purchaseTickets(1, ...requests);
+
+    const ticketPaymentServiceInstance = new TicketPaymentService.mock.instances[0];
+
+    expect(ticketPaymentServiceInstance.makePayment).toHaveBeenCalledWith(1, 65);
+  });
 });
