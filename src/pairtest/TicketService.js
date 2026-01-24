@@ -12,7 +12,12 @@ export default class TicketService {
 
     if(ticketTypeRequests.length === 0)
       throw new InvalidPurchaseException('No tickets requested');
+
+     const totalNumberOfTickets = ticketTypeRequests.reduce((total, request) => 
+      total + request.getNoOfTickets(),0);  
+
+     if(totalNumberOfTickets > 25){
+      throw new InvalidPurchaseException('Too many tickets');
+     }
   }
-
-
 }

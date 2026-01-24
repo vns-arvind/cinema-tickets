@@ -31,5 +31,4 @@ describe('TicketService', () => {
         ticketService.purchaseTickets(1, ...numberOfTicketsRequested);
     }).toThrow(InvalidPurchaseException);
   });
-
 });
