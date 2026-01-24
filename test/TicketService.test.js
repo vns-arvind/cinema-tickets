@@ -1,5 +1,6 @@
 import TicketService from '../src/pairtest/TicketService';
 import InvalidPurchaseException from '../src/pairtest/lib/InvalidPurchaseException';
+import TicketTypeRequest from '../src/pairtest/lib/TicketTypeRequest';
 
 describe('TicketService', () => {
   test('throws error if accountId is invalid', () => {
@@ -16,6 +17,18 @@ describe('TicketService', () => {
 
     expect(() => {
         ticketService.purchaseTickets(1);
+    }).toThrow(InvalidPurchaseException);
+  });
+
+  test('throw error if total number of ticket is more than 25',()=>{
+    const ticketService = new TicketService();
+
+    const numberOfTicketsRequested = [
+        new TicketTypeRequest('ADULT', 26)
+    ];
+
+    expect(()=>{
+        ticketService.purchaseTickets(1, ...numberOfTicketsRequested);
     }).toThrow(InvalidPurchaseException);
   });
 
