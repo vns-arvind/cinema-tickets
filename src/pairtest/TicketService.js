@@ -9,5 +9,10 @@ export default class TicketService {
   purchaseTickets(accountId, ...ticketTypeRequests) {
     if(!Number.isInteger(accountId) || accountId <=0)
     throw new InvalidPurchaseException('Invalid accountId');
+
+    if(ticketTypeRequests.length === 0)
+      throw new InvalidPurchaseException('No tickets requested');
   }
+
+
 }
