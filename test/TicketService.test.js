@@ -31,4 +31,14 @@ describe('TicketService', () => {
         ticketService.purchaseTickets(1, ...numberOfTicketsRequested);
     }).toThrow(InvalidPurchaseException);
   });
+
+  test('Infant must go with Adult', ()=>{
+    const ticketService = new TicketService();
+
+    const requests = [new TicketTypeRequest('INFANT',5)];
+
+    expect(()=>{
+        ticketService.purchaseTickets(1,...requests);
+    }).toThrow(InvalidPurchaseException);
+  })
 });
