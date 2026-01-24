@@ -9,4 +9,14 @@ describe('TicketService', () => {
         ticketService.purchaseTickets(0);
     }).toThrow(InvalidPurchaseException);
 
-})});
+})
+
+  test('throw exception if ticket type is invalid',() =>{
+    const ticketService = new TicketService();
+
+    expect(() => {
+        ticketService.purchaseTickets(1);
+    }).toThrow(InvalidPurchaseException);
+  });
+
+});
