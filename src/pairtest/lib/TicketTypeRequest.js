@@ -3,6 +3,7 @@
  */
 
 export default class TicketTypeRequest {
+  #Type = ['ADULT', 'CHILD', 'INFANT'];
   #type;
   #noOfTickets;
 
@@ -26,6 +27,4 @@ export default class TicketTypeRequest {
   getTicketType() {
     return this.#type;
   }
-
-  #Type = ['ADULT', 'CHILD', 'INFANT'];
 }

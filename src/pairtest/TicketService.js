@@ -1,7 +1,15 @@
 import TicketTypeRequest from './lib/TicketTypeRequest.js';
 import InvalidPurchaseException from './lib/InvalidPurchaseException.js';
+import TicketPaymentService from '../../src/thirdparty/paymentgateway/TicketPaymentService.js';
+import SeatReservationService from '../../src/thirdparty/seatbooking/SeatReservationService.js';
 
-export default class TicketService {
+const PRICES = {
+    ADULT: 25,
+    CHILD: 15,
+    INFANT:0
+  };
+
+export default class TicketService {  
   /**
    * Should only have private methods other than the one below.
    */
@@ -20,16 +28,29 @@ export default class TicketService {
       throw new InvalidPurchaseException('Too many tickets');
      }
       const numberOfAdults = ticketTypeRequests
-                              .filter(request => request.ticketType==='ADULT')
+                              .filter(request => request.getTicketType()==='ADULT')
                               .reduce((total, request) => total+request.getNoOfTickets(),0);
 
       const numberOfChildAndInfants = ticketTypeRequests
                               .filter(request => request.getTicketType()==='CHILD' 
-                                              || request.getTicketType()==='INFANT')
+                                               || request.getTicketType()==='INFANT')
                               .reduce((total, request) => total+request.getNoOfTickets(),0);
      
       if(numberOfAdults === 0 && numberOfChildAndInfants > 0){
         throw new InvalidPurchaseException('ADULT is mandatory for CHILD and INFANT tickets');
       }
+
+      const totalAmountToPay = ticketTypeRequests.reduce((sum, request) => 
+                                                  sum + PRICES[request.getTicketType()] * request.getNoOfTickets(),0);
+
+      const paymentService = new TicketPaymentService();
+      paymentService.makePayment(accountId, totalAmountToPay);
+
+      const seatsToReserve = ticketTypeRequests
+                          .filter(r => r.getTicketType() !== 'INFANT')
+                          .reduce((s, r) => s + r.getNoOfTickets(), 0);
+
+      const seatService = new SeatReservationService();
+      seatService.reserveSeat(accountId, seatsToReserve);
   }
 }
