@@ -1,39 +1,46 @@
 import { jest } from '@jest/globals';
-import TicketService from '../src/pairtest/TicketService.js';
 import TicketTypeRequest from '../src/pairtest/lib/TicketTypeRequest.js';
 import InvalidPurchaseException from '../src/pairtest/lib/InvalidPurchaseException.js';
+import TicketService from '../src/pairtest/TicketService.js';
+import TicketValidator from '../src/pairtest/services/TicketValidator.js';
+import TicketCalculator from '../src/pairtest/services/TicketCalculator.js';
 
 describe('TicketService', () => {
   let ticketService;
-  let paymentInstance;
-  let seatReservationInstance;
+  let paymentService;
+  let seatService;
 
   beforeEach(() => {
-    paymentInstance = { makePayment: jest.fn() };
-    seatReservationInstance = { reserveSeat: jest.fn() };
+    paymentService = { makePayment: jest.fn() };
+    seatService = { reserveSeat: jest.fn() };
 
-    ticketService = new TicketService(paymentInstance, seatReservationInstance);
+    ticketService = new TicketService({
+      validator: new TicketValidator(),
+      calculator: new TicketCalculator(),
+      paymentService,
+      seatService
+    });
   });
 
   test('throws error if accountId is invalid', () => {
     expect(() => ticketService.purchaseTickets(0)).toThrow(InvalidPurchaseException);
   });
 
-  test('throw exception if no ticket types provided', () => {
+  test('throws error if no ticket types provided', () => {
     expect(() => ticketService.purchaseTickets(1)).toThrow(InvalidPurchaseException);
   });
 
-  test('throw error if total number of ticket is more than 25', () => {
+  test('throws error if total tickets > 25', () => {
     const tickets = [new TicketTypeRequest('ADULT', 26)];
     expect(() => ticketService.purchaseTickets(1, ...tickets)).toThrow(InvalidPurchaseException);
   });
 
-  test('throw exception if CHILD or INFANT not accompanied by ADULT', () => {
+  test('throws error if CHILD/INFANT not accompanied by ADULT', () => {
     const tickets = [new TicketTypeRequest('CHILD', 1)];
     expect(() => ticketService.purchaseTickets(1, ...tickets)).toThrow(InvalidPurchaseException);
   });
 
-  test('calculate correct total amount', () => {
+  test('calculate total amount correctly', () => {
     const tickets = [
       new TicketTypeRequest('ADULT', 2),
       new TicketTypeRequest('CHILD', 1),
@@ -41,11 +48,10 @@ describe('TicketService', () => {
     ];
 
     ticketService.purchaseTickets(1, ...tickets);
-
-    expect(paymentInstance.makePayment).toHaveBeenCalledWith(1, 65);
+    expect(paymentService.makePayment).toHaveBeenCalledWith(1, 65);
   });
 
-  test('correct seat reservations', () => {
+  test('reserve correct number of seats', () => {
     const tickets = [
       new TicketTypeRequest('ADULT', 2),
       new TicketTypeRequest('CHILD', 1),
@@ -53,7 +59,6 @@ describe('TicketService', () => {
     ];
 
     ticketService.purchaseTickets(1, ...tickets);
-
-    expect(seatReservationInstance.reserveSeat).toHaveBeenCalledWith(1, 3);
+    expect(seatService.reserveSeat).toHaveBeenCalledWith(1, 3);
   });
 });
